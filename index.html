@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Memoria Quest</title>
+    <style>
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #10172e, #172d50);
+            color: white;
+            min-height: 100vh;
+            padding: 25px
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto
+        }
+
+        header {
+            text-align: center;
+            padding: 20px
+        }
+
+        header h1 {
+            font-size: 38px;
+            color: #67e8f9;
+            margin: 8px
+        }
+
+        header p {
+            color: #cbd5e1
+        }
+
+        .panel {
+            background: #1e2d49;
+            padding: 25px;
+            border-radius: 18px;
+            border: 1px solid #3c5277;
+            margin-bottom: 18px
+        }
+
+        .levels {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            margin: 20px 0
+        }
+
+        .level {
+            background: #334766;
+            padding: 12px 5px;
+            text-align: center;
+            border-radius: 10px;
+            font-size: 12px;
+            color: #cbd5e1
+        }
+
+        .level.active {
+            background: #087eaa;
+            color: white
+        }
+
+        .level.done {
+            background: #16734d;
+            color: white
+        }
+
+        #question {
+            font-size: 21px;
+            line-height: 1.5;
+            margin: 20px 0
+        }
+
+        button {
+            border: 0;
+            border-radius: 10px;
+            padding: 13px 18px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 15px
+        }
+
+        .option {
+            display: block;
+            width: 100%;
+            text-align: left;
+            margin: 10px 0;
+            background: #334766;
+            color: white;
+            border: 1px solid #526989
+        }
+
+        .option:hover {
+            background: #087eaa
+        }
+
+        .option:disabled {
+            cursor: default;
+            opacity: 1
+        }
+
+        .correct {
+            background: #16734d !important
+        }
+
+        .wrong {
+            background: #a83245 !important
+        }
+
+        .primary {
+            background: #06b6d4;
+            color: #071526
+        }
+
+        .secondary {
+            background: #475569;
+            color: white
+        }
+
+        #feedback {
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            line-height: 1.5
+        }
+
+        .hidden {
+            display: none
+        }
+
+        .progress {
+            height: 9px;
+            background: #334155;
+            border-radius: 20px;
+            overflow: hidden
+        }
+
+        #bar {
+            height: 100%;
+            background: #22d3ee;
+            width: 0%;
+            transition: .3s
+        }
+
+        .info {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            color: #bae6fd
+        }
+
+        footer {
+            text-align: center;
+            color: #94a3b8;
+            font-size: 12px;
+            margin: 25px
+        }
+
+        h2 {
+            color: #67e8f9
+        }
+
+        li {
+            margin: 10px 0;
+            line-height: 1.5
+        }
+
+        @media(max-width:550px) {
+            body {
+                padding: 10px
+            }
+
+            header h1 {
+                font-size: 29px
+            }
+
+            .levels {
+                grid-template-columns: repeat(2, 1fr)
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+
+        <header>
+            <div style="font-size:45px">🧠 💻</div>
+            <h1>MEMORIA QUEST</h1>
+            <p>La misión de recuperar el sistema</p>
+            <p>Juego educativo de Arquitectura de Computadoras</p>
+        </header>
+
+        <section class="panel" id="intro">
+            <h2>🚀 ¡Bienvenido, ingeniero!</h2>
+            <p>La computadora CORE-01 ha sufrido una falla.
+                Tu misión es superar cinco niveles para recuperar
+                el sistema y demostrar tus conocimientos sobre
+                las memorias de una computadora.</p>
+            <ul>
+                <li>Contesta preguntas de opción múltiple.</li>
+                <li>Obtén 10 puntos por cada respuesta correcta.</li>
+                <li>Lee las explicaciones para aprender.</li>
+                <li>Completa los cinco niveles para recuperar CORE-01.</li>
+            </ul>
+            <button class="primary" onclick="startGame()">INICIAR MISIÓN</button>
+        </section>
+
+        <section class="panel hidden" id="game">
+            <div class="info">
+                <span id="levelName">Nivel 1</span>
+                <span>⭐ Puntos: <b id="score">0</b></span>
+            </div>
+            <div class="levels" id="levels"></div>
+            <div class="progress">
+                <div id="bar"></div>
+            </div>
+            <p id="counter"></p>
+            <h2 id="topic"></h2>
+            <div id="question"></div>
+            <div id="options"></div>
+            <div id="feedback" class="hidden"></div>
+            <button id="next" class="primary hidden" onclick="nextQuestion()">SIGUIENTE ➜</button>
+        </section>
+
+        <section class="panel hidden" id="result">
+            <h2>🏆 ¡Misión completada!</h2>
+            <div style="font-size:55px;text-align:center">🎉</div>
+            <h2 id="finalScore" style="text-align:center"></h2>
+            <p id="message" style="text-align:center"></p>
+            <button class="primary" onclick="location.reload()">VOLVER A JUGAR</button>
+        </section>
+
+        <section class="panel">
+            <h2>📖 Guía breve del juego</h2>
+            <p><b>Participantes:</b> De 1 a 4 jugadores.</p>
+            <p><b>Duración:</b> 10 a 20 minutos.</p>
+            <p><b>Reglas:</b> Los jugadores responden preguntas de
+                cinco niveles. Cada respuesta correcta suma 10 puntos.
+                Se lee la explicación después de cada respuesta.
+                Gana quien consiga más puntos.</p>
+            <p><b>Objetivo:</b> Comprender y aplicar los conceptos
+                de memoria caché, memoria interna y memoria externa.</p>
+        </section>
+
+        <section class="panel">
+            <h2>🤖 Bitácora de Inteligencia Artificial</h2>
+            <p><b>Herramienta:</b> ChatGPT.</p>
+            <p><b>Uso:</b> Se utilizó como apoyo para generar ideas,
+                organizar los niveles, elaborar preguntas y proponer
+                explicaciones técnicas para el juego.</p>
+            <p><b>Verificación del estudiante:</b> Se revisaron
+                las respuestas sobre caché, DRAM, tecnologías DDR,
+                niveles RAID, discos ópticos y cinta magnética.
+                Se comprobó que RAID 0 no proporciona redundancia,
+                RAID 5 tolera un disco averiado y RAID 6 tolera dos.</p>
+            <p><b>Uso ético:</b> La IA fue una herramienta de apoyo.
+                El estudiante debe revisar, comprender y validar
+                la información antes de presentarla.</p>
+        </section>
+
+        <footer>MEMORIA QUEST | Proyecto académico de Arquitectura de Computadoras</footer>
+    </div>
+
+    <script>
+        const levels = [
+            {
+                name: "Nivel 1: Memoria caché",
+                topic: "Conceptos básicos",
+                questions: [
+                    ["¿Cuál es la función principal de la memoria caché?",
+                        ["Almacenar archivos permanentemente", "Guardar datos de acceso frecuente para acelerar al CPU", "Reemplazar el disco duro"], 1,
+                        "La caché almacena copias de datos e instrucciones usados frecuentemente para reducir el tiempo de acceso."],
+                    ["¿Qué significa caché hit?",
+                        ["El dato se encuentra en la caché", "El disco está lleno", "La memoria RAM se apaga"], 0,
+                        "Un hit ocurre cuando el procesador encuentra el dato solicitado en la caché."],
+                    ["¿Qué es la localidad temporal?",
+                        ["Usar datos de diferentes discos", "Volver a utilizar datos recientemente consultados", "Eliminar datos automáticamente"], 1,
+                        "La localidad temporal indica que un dato utilizado recientemente probablemente volverá a utilizarse."]
+                ]
+            },
+            {
+                name: "Nivel 2: Diseño de caché",
+                topic: "Organización y funcionamiento",
+                questions: [
+                    ["¿Qué nivel de caché suele estar más cerca del núcleo del procesador?",
+                        ["L1", "L3", "Memoria externa"], 0,
+                        "L1 suele ser la caché más cercana al núcleo y tiene una latencia muy baja."],
+                    ["¿Qué organización permite colocar un bloque únicamente en una línea determinada?",
+                        ["Totalmente asociativa", "Mapeo directo", "RAID 1"], 1,
+                        "En el mapeo directo cada bloque de memoria tiene una línea de caché asignada."],
+                    ["¿Qué política reemplaza el bloque que lleva más tiempo sin utilizarse?",
+                        ["FIFO", "Write-through", "LRU"], 2,
+                        "LRU significa Least Recently Used: reemplaza el bloque menos recientemente utilizado."],
+                    ["¿Qué diferencia existe entre Write-through y Write-back?",
+                        ["Ambas eliminan la caché", "Write-through actualiza el siguiente nivel en cada escritura; Write-back difiere la escritura", "Write-back apaga el procesador"], 1,
+                        "Write-through escribe inmediatamente en el siguiente nivel; Write-back actualiza primero la caché y difiere la escritura."]
+                ]
+            },
+            {
+                name: "Nivel 3: Memoria interna",
+                topic: "RAM, ROM y DRAM avanzada",
+                questions: [
+                    ["¿Qué característica tiene la memoria RAM?",
+                        ["Es volátil", "Es siempre permanente", "Solo permite almacenar fotografías"], 0,
+                        "La RAM pierde su contenido cuando se interrumpe la alimentación eléctrica."],
+                    ["¿Qué diferencia a la ROM de la RAM?",
+                        ["La ROM es volátil", "La ROM conserva información sin energía", "La ROM reemplaza al procesador"], 1,
+                        "La ROM es no volátil y puede almacenar firmware."],
+                    ["¿Por qué la DRAM necesita refresco periódico?",
+                        ["Porque sus capacitores pierden carga", "Porque utiliza discos magnéticos", "Porque no tiene transistores"], 0,
+                        "Las celdas DRAM almacenan bits mediante capacitores que requieren refresco."],
+                    ["¿Qué tecnología utiliza transferencias en ambos flancos del reloj?",
+                        ["ROM", "DDR", "RAID"], 1,
+                        "DDR significa Double Data Rate y permite transferencias en ambos flancos del reloj."],
+                    ["¿Cuál es una tecnología DRAM avanzada?",
+                        ["HBM", "DVD", "HDD"], 0,
+                        "HBM es memoria de alto ancho de banda que utiliza chips apilados. También existen GDDR y LPDDR."]
+                ]
+            },
+            {
+                name: "Nivel 4: Discos magnéticos y RAID",
+                topic: "Almacenamiento y redundancia",
+                questions: [
+                    ["¿Cómo almacena datos un disco duro HDD?",
+                        ["Mediante luz láser", "Mediante magnetización de sus platos", "Mediante capacitores DRAM"], 1,
+                        "El HDD utiliza platos magnéticos y cabezales de lectura y escritura."],
+                    ["¿Qué RAID distribuye datos y no ofrece redundancia?",
+                        ["RAID 1", "RAID 5", "RAID 0"], 2,
+                        "RAID 0 utiliza striping para mejorar el rendimiento, pero no tolera fallos de disco."],
+                    ["¿Qué RAID utiliza espejado o mirroring?",
+                        ["RAID 1", "RAID 0", "RAID 5"], 0,
+                        "RAID 1 mantiene copias idénticas de los datos en diferentes discos."],
+                    ["¿Cuántos discos averiados puede tolerar RAID 6?",
+                        ["Ninguno", "Uno", "Dos"], 2,
+                        "RAID 6 utiliza doble paridad y puede tolerar el fallo simultáneo de dos discos."]
+                ]
+            },
+            {
+                name: "Nivel 5: Memoria externa",
+                topic: "Discos ópticos y cinta magnética",
+                questions: [
+                    ["¿Qué tecnología utiliza un disco óptico para leer información?",
+                        ["Magnetismo", "Láser", "Capacitores"], 1,
+                        "Los discos ópticos utilizan un láser para leer la información."],
+                    ["¿Cuál ofrece mayor capacidad en sus formatos comunes?",
+                        ["CD", "DVD", "Blu-ray"], 2,
+                        "Blu-ray ofrece mayor capacidad que CD y DVD en sus formatos comunes."],
+                    ["¿Para qué se utiliza principalmente la cinta magnética?",
+                        ["Ejecutar videojuegos", "Respaldos y archivo de información", "Aumentar la caché"], 1,
+                        "La cinta magnética es útil para respaldos y almacenamiento a largo plazo."],
+                    ["¿Por qué la cinta magnética utiliza acceso secuencial?",
+                        ["Porque se debe recorrer la cinta hasta llegar al dato", "Porque funciona como RAM", "Porque utiliza un láser"], 0,
+                        "Para llegar a una posición es necesario recorrer físicamente la cinta."]
+                ]
+            }
+        ];
+
+        let levelIndex = 0, questionIndex = 0, score = 0, answered = false;
+
+        function startGame() {
+            document.getElementById("intro").classList.add("hidden");
+            document.getElementById("game").classList.remove("hidden");
+            render();
+        }
+
+        function render() {
+            answered = false;
+            const level = levels[levelIndex];
+            const q = level.questions[questionIndex];
+            document.getElementById("levelName").textContent = level.name;
+            document.getElementById("score").textContent = score;
+            document.getElementById("topic").textContent = level.topic;
+            document.getElementById("counter").textContent =
+                "Pregunta " + (questionIndex + 1) + " de " + level.questions.length;
+            document.getElementById("question").textContent = q[0];
+            document.getElementById("bar").style.width =
+                ((levelIndex / levels.length) * 100) + "%";
+
+            document.getElementById("levels").innerHTML = levels.map((l, i) =>
+                `<div class="level ${i === levelIndex ? 'active' : i < levelIndex ? 'done' : ''}">
+ ${i < levelIndex ? '✓' : i + 1}<br>${l.name.split(":")[0]}</div>`
+            ).join("");
+
+            const options = document.getElementById("options");
+            options.innerHTML = "";
+            q[1].forEach((answer, i) => {
+                const btn = document.createElement("button");
+                btn.className = "option";
+                btn.textContent = String.fromCharCode(65 + i) + ") " + answer;
+                btn.onclick = () => checkAnswer(i);
+                options.appendChild(btn);
+            });
+            document.getElementById("feedback").classList.add("hidden");
+            document.getElementById("next").classList.add("hidden");
+        }
+
+        function checkAnswer(selected) {
+            if (answered) return;
+            answered = true;
+            const q = levels[levelIndex].questions[questionIndex];
+            const buttons = document.querySelectorAll(".option");
+            buttons.forEach((b, i) => {
+                b.disabled = true;
+                if (i === q[2]) b.classList.add("correct");
+                if (i === selected && i !== q[2]) b.classList.add("wrong");
+            });
+            const correct = selected === q[2];
+            if (correct) score += 10;
+            document.getElementById("score").textContent = score;
+            const feedback = document.getElementById("feedback");
+            feedback.classList.remove("hidden");
+            feedback.style.background = correct ? "#145b43" : "#71333e";
+            feedback.innerHTML = (correct ? "✅ ¡Respuesta correcta!" : "❌ Respuesta incorrecta.") +
+                "<br><br><b>Explicación técnica:</b> " + q[3];
+            document.getElementById("next").classList.remove("hidden");
+        }
+
+        function nextQuestion() {
+            questionIndex++;
+            if (questionIndex >= levels[levelIndex].questions.length) {
+                levelIndex++;
+                questionIndex = 0;
+            }
+            if (levelIndex >= levels.length) {
+                finish();
+            } else {
+                render();
+            }
+        }
+
+        function finish() {
+            document.getElementById("game").classList.add("hidden");
+            document.getElementById("result").classList.remove("hidden");
+            document.getElementById("finalScore").textContent =
+                score + " / " + levels.reduce((n, l) => n + l.questions.length, 0) * 10 + " puntos";
+            document.getElementById("message").textContent =
+                score >= 140 ? "¡Excelente trabajo, ingeniero! Recuperaste CORE-01." :
+                    score >= 90 ? "¡Buen trabajo! Has avanzado mucho en la misión." :
+                        "¡Misión completada! Repasa las explicaciones para mejorar.";
+        }
+    </script>
+</body>
+
+</html>
